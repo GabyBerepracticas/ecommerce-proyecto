@@ -6,13 +6,14 @@ use Database\Factories\UsuarioFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
-#[Fillable(['nombre', 'apellidos', 'correo', 'clave', 'rol'])]
+#[Fillable(['nombre', 'apellidos', 'usuario', 'correo', 'clave', 'rol'])]
 #[Hidden(['clave', 'remember_token'])]
 class Usuario extends Authenticatable
 {
@@ -78,6 +79,24 @@ class Usuario extends Authenticatable
 
     /*
     |--------------------------------------------------------------------------
+    | Scopes (usan relaciones Eloquent, no consultas a mano)
+    |--------------------------------------------------------------------------
+    */
+
+    /** Clientes que tienen al menos un producto publicado. */
+    public function scopeVendedores(Builder $query): Builder
+    {
+        return $query->where('rol', self::ROL_CLIENTE)->has('productos');
+    }
+
+    /** Clientes que han realizado al menos una compra. */
+    public function scopeCompradores(Builder $query): Builder
+    {
+        return $query->where('rol', self::ROL_CLIENTE)->has('ventasComoCliente');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
     | Relaciones
     |--------------------------------------------------------------------------
     */
@@ -98,6 +117,26 @@ class Usuario extends Authenticatable
     public function ventasComoVendedor(): HasMany
     {
         return $this->hasMany(Venta::class, 'vendedor_id');
+    }
+
+    /** Códigos OTP del 2FA de este usuario. */
+    public function codigosVerificacion(): HasMany
+    {
+        return $this->hasMany(CodigoVerificacion::class, 'usuario_id');
+    }
+
+    /**
+     * hasManyThrough: Usuario -> Productos -> Ventas.
+     * Todas las ventas de los productos que publicó este usuario (como vendedor).
+     */
+    public function ventasDeMisProductos(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            Venta::class,     // modelo final
+            Producto::class,  // modelo intermedio
+            'usuario_id',     // FK en productos -> usuarios
+            'producto_id'     // FK en ventas -> productos
+        );
     }
 
     /**

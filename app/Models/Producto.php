@@ -33,6 +33,12 @@ class Producto extends Model
         return $this->belongsToMany(Categoria::class, 'categoria_producto', 'producto_id', 'categoria_id');
     }
 
+    /** Imágenes del producto (disco público). */
+    public function imagenes(): HasMany
+    {
+        return $this->hasMany(ProductoImagen::class, 'producto_id');
+    }
+
     public function ventas(): HasMany
     {
         return $this->hasMany(Venta::class, 'producto_id');
