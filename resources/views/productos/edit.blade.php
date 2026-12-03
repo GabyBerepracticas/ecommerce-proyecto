@@ -5,7 +5,7 @@
 @section('contenido')
     <h1 class="text-2xl font-semibold mb-4">Editar producto</h1>
 
-    <form method="POST" action="{{ route('productos.update', $producto) }}" class="bg-white shadow rounded-lg p-6 max-w-xl">
+    <form method="POST" action="{{ route('productos.update', $producto) }}" class="bg-white shadow rounded-lg p-6 max-w-xl" enctype="multipart/form-data">
         @csrf @method('PUT')
         @include('productos._form')
         <div class="flex gap-3">

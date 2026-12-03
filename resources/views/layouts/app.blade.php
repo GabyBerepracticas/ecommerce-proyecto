@@ -16,6 +16,9 @@
                     <a href="{{ route('dashboard') }}" class="hover:text-indigo-600">Panel</a>
                 @endauth
                 <a href="{{ route('productos.index') }}" class="hover:text-indigo-600">Productos</a>
+                @can('create', \App\Models\Producto::class)
+                    <a href="{{ route('productos.index', ['mios' => 1]) }}" class="hover:text-indigo-600">Mis productos</a>
+                @endcan
                 <a href="{{ route('categorias.index') }}" class="hover:text-indigo-600">Categorías</a>
                 @auth
                     <a href="{{ route('ventas.index') }}" class="hover:text-indigo-600">Ventas</a>

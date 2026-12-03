@@ -16,6 +16,7 @@
                 <tr>
                     <th class="px-4 py-3">ID</th>
                     <th class="px-4 py-3">Nombre</th>
+                    <th class="px-4 py-3">Usuario</th>
                     <th class="px-4 py-3">Correo</th>
                     <th class="px-4 py-3">Rol</th>
                     <th class="px-4 py-3">Acciones</th>
@@ -26,6 +27,7 @@
                     <tr>
                         <td class="px-4 py-3">{{ $usuario->id }}</td>
                         <td class="px-4 py-3">{{ $usuario->nombre_completo }}</td>
+                        <td class="px-4 py-3">{{ $usuario->usuario }}</td>
                         <td class="px-4 py-3">{{ $usuario->correo }}</td>
                         <td class="px-4 py-3">{{ ucfirst($usuario->rol) }}</td>
                         <td class="px-4 py-3 flex gap-3">

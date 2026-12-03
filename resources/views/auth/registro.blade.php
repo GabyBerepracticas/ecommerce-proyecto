@@ -10,6 +10,7 @@
 
         <x-campo name="nombre" label="Nombre" required autofocus />
         <x-campo name="apellidos" label="Apellidos" required />
+        <x-campo name="usuario" label="Usuario (letras, números, guiones)" required />
         <x-campo name="correo" label="Correo" type="email" required />
         <x-campo name="clave" label="Contraseña" type="password" required />
         <x-campo name="clave_confirmation" label="Confirmar contraseña" type="password" required />

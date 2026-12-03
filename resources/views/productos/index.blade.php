@@ -4,7 +4,7 @@
 
 @section('contenido')
     <div class="flex items-center justify-between mb-4">
-        <h1 class="text-2xl font-semibold">Productos</h1>
+        <h1 class="text-2xl font-semibold">{{ $soloMios ? 'Mis productos' : 'Productos' }}</h1>
         @can('create', \App\Models\Producto::class)
             <a href="{{ route('productos.create') }}" class="px-4 py-2 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700">Nuevo producto</a>
         @endcan
@@ -14,6 +14,7 @@
         <table class="min-w-full text-sm">
             <thead class="bg-gray-50 text-left text-gray-600">
                 <tr>
+                    <th class="px-4 py-3">Imagen</th>
                     <th class="px-4 py-3">Producto</th>
                     <th class="px-4 py-3">Precio</th>
                     <th class="px-4 py-3">Existencia</th>
@@ -25,6 +26,7 @@
             <tbody class="divide-y">
                 @forelse ($productos as $producto)
                     <tr>
+                        <td class="px-4 py-3" style="width:96px">@include('partials.imagen-producto', ['producto' => $producto, 'alto' => 64])</td>
                         <td class="px-4 py-3 font-medium">{{ $producto->nombre }}</td>
                         <td class="px-4 py-3">${{ number_format($producto->precio, 2) }}</td>
                         <td class="px-4 py-3">{{ $producto->existencia }}</td>
@@ -52,7 +54,7 @@
                                     @endif
                                 @endguest
                                 @can('comprar-productos')
-                                    @if ($producto->existencia > 0)
+                                    @if ($producto->existencia > 0 && $producto->usuario_id !== auth()->id())
                                         <a href="{{ route('ventas.create', ['producto' => $producto->id]) }}" class="text-green-700 hover:underline">Comprar</a>
                                     @endif
                                 @endcan
@@ -60,7 +62,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="px-4 py-6 text-center text-gray-500">No hay productos registrados.</td></tr>
+                    <tr><td colspan="7" class="px-4 py-6 text-center text-gray-500">No hay productos registrados.</td></tr>
                 @endforelse
             </tbody>
         </table>

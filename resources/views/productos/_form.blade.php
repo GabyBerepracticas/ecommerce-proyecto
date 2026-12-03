@@ -36,3 +36,36 @@
         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
     @enderror
 </div>
+
+{{-- Imágenes actuales (solo al editar): se pueden marcar para eliminarlas --}}
+@if (isset($producto) && $producto->imagenes->isNotEmpty())
+    <div class="mb-4">
+        <span class="block text-sm font-medium text-gray-700">Imágenes actuales</span>
+        <div class="mt-2 grid grid-cols-3 gap-3">
+            @foreach ($producto->imagenes as $imagen)
+                <label class="text-xs text-gray-600">
+                    <img src="{{ $imagen->url }}" alt="Imagen {{ $loop->iteration }}"
+                         style="width:100%;height:90px;object-fit:cover;border-radius:6px;">
+                    <span class="flex items-center mt-1">
+                        <input type="checkbox" name="eliminar_imagenes[]" value="{{ $imagen->id }}" class="rounded border-gray-300 text-red-600">
+                        <span class="ml-1">Eliminar</span>
+                    </span>
+                </label>
+            @endforeach
+        </div>
+    </div>
+@endif
+
+<div class="mb-4">
+    <label for="imagenes" class="block text-sm font-medium text-gray-700">
+        {{ isset($producto) ? 'Agregar más imágenes' : 'Imágenes del producto' }} (varias, máx. 6 en total — jpg, png o webp, 2 MB c/u)
+    </label>
+    <input id="imagenes" name="imagenes[]" type="file" accept="image/jpeg,image/png,image/webp" multiple
+           class="mt-1 block w-full text-sm text-gray-700">
+    @error('imagenes')
+        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+    @enderror
+    @error('imagenes.*')
+        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+    @enderror
+</div>

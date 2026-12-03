@@ -26,6 +26,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         @forelse ($productos as $producto)
             <div class="bg-white rounded-lg shadow p-5 flex flex-col">
+                <div class="mb-3">@include('partials.imagen-producto', ['producto' => $producto, 'alto' => 140])</div>
                 <h2 class="font-semibold">{{ $producto->nombre }}</h2>
                 <p class="mt-1 text-sm text-gray-600 flex-1">{{ \Illuminate\Support\Str::limit($producto->descripcion ?: 'Sin descripción.', 80) }}</p>
                 <div class="mt-2">
@@ -44,7 +45,9 @@
                             <a href="{{ route('ventas.create', ['producto' => $producto->id]) }}" class="text-green-700 hover:underline">Comprar</a>
                         @endguest
                         @can('comprar-productos')
+                            @if ($producto->usuario_id !== auth()->id())
                             <a href="{{ route('ventas.create', ['producto' => $producto->id]) }}" class="text-green-700 hover:underline">Comprar</a>
+                            @endif
                         @endcan
                     @endif
                 </div>

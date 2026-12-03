@@ -9,6 +9,7 @@
     </div>
 
     <div class="bg-white shadow rounded-lg p-6 mb-6 text-sm">
+        <p><strong>Usuario:</strong> {{ $usuario->usuario }}</p>
         <p><strong>Correo:</strong> {{ $usuario->correo }}</p>
         <p><strong>Rol:</strong> {{ ucfirst($usuario->rol) }}</p>
     </div>

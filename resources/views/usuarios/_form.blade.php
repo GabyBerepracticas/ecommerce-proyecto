@@ -1,5 +1,6 @@
 <x-campo name="nombre" label="Nombre" :value="$usuario->nombre ?? null" required />
 <x-campo name="apellidos" label="Apellidos" :value="$usuario->apellidos ?? null" required />
+<x-campo name="usuario" label="Usuario" :value="$usuario->usuario ?? null" required />
 <x-campo name="correo" label="Correo" type="email" :value="$usuario->correo ?? null" required />
 <x-campo name="clave" :label="isset($usuario) ? 'Contraseña (déjala vacía para no cambiarla)' : 'Contraseña'" type="password" :required="! isset($usuario)" />
 

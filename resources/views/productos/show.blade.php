@@ -9,6 +9,16 @@
     </div>
 
     <div class="bg-white shadow rounded-lg p-6 text-sm space-y-2 max-w-xl">
+        @if ($producto->imagenes->isNotEmpty())
+            <div class="grid grid-cols-2 gap-3 pb-2">
+                @foreach ($producto->imagenes as $imagen)
+                    <a href="{{ $imagen->url }}" target="_blank">
+                        <img src="{{ $imagen->url }}" alt="{{ $producto->nombre }} ({{ $loop->iteration }})"
+                             style="width:100%;height:160px;object-fit:cover;border-radius:6px;">
+                    </a>
+                @endforeach
+            </div>
+        @endif
         <p>{{ $producto->descripcion ?: 'Sin descripción.' }}</p>
         <p><strong>Precio:</strong> ${{ number_format($producto->precio, 2) }}</p>
         <p><strong>Existencia:</strong> {{ $producto->existencia }}</p>
@@ -30,7 +40,7 @@
                 @endif
             @endguest
             @can('comprar-productos')
-                @if ($producto->existencia > 0)
+                @if ($producto->existencia > 0 && $producto->usuario_id !== auth()->id())
                     <a href="{{ route('ventas.create', ['producto' => $producto->id]) }}" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">Comprar</a>
                 @endif
             @endcan
