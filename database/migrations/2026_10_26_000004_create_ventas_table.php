@@ -15,6 +15,14 @@ return new class extends Migration
             $table->foreignId('cliente_id')->constrained('usuarios')->restrictOnDelete();
             $table->date('fecha');
             $table->decimal('total', 10, 2);
+
+            // Ticket (boucher) del pago: ruta relativa dentro del disco PRIVADO "tickets"
+            $table->string('ticket')->nullable();
+
+            // Validación de la venta por un gerente
+            $table->enum('estado', ['pendiente', 'validada'])->default('pendiente');
+            $table->foreignId('validada_por')->nullable()->constrained('usuarios')->nullOnDelete();
+            $table->timestamp('validada_en')->nullable();
             $table->timestamps();
         });
     }
