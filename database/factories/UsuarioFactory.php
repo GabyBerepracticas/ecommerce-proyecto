@@ -25,24 +25,32 @@ class UsuarioFactory extends Factory
         return [
             'nombre' => $nombre,
             'apellidos' => $apellido,
+            'usuario' => self::usuarioPara($nombre, $apellido),
             'correo' => self::correoPara($nombre, $apellido),
             'clave' => Hash::make('123'),
             'rol' => $this->faker->randomElement(['cliente', 'gerente']),
         ];
     }
 
-    /** Correo institucional: inicial del nombre + apellido. Ej: jlopez@tuxtla.tecnm.mx */
-    public static function correoPara(string $nombre, string $apellido): string
+    /** Nombre de usuario: inicial del nombre + apellido. Ej: jlopez */
+    public static function usuarioPara(string $nombre, string $apellido): string
     {
-        return strtolower(substr($nombre, 0, 1).$apellido).'@tuxtla.tecnm.mx';
+        return strtolower(substr($nombre, 0, 1).$apellido);
     }
 
-    /** Fija nombre y apellido y recalcula el correo para que coincida. */
+    /** Correo institucional: usuario + dominio. Ej: jlopez@tuxtla.tecnm.mx */
+    public static function correoPara(string $nombre, string $apellido): string
+    {
+        return self::usuarioPara($nombre, $apellido).'@tuxtla.tecnm.mx';
+    }
+
+    /** Fija nombre y apellido y recalcula usuario y correo para que coincidan. */
     public function conNombre(string $nombre, string $apellido): static
     {
         return $this->state(fn () => [
             'nombre' => $nombre,
             'apellidos' => $apellido,
+            'usuario' => self::usuarioPara($nombre, $apellido),
             'correo' => self::correoPara($nombre, $apellido),
         ]);
     }
