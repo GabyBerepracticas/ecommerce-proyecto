@@ -64,7 +64,11 @@ class CategoriaController extends Controller
     {
         $this->authorize('delete', $categoria);
 
-        // La tabla pivote tiene cascadeOnDelete: solo se borran los vínculos, no los productos.
+        // Un producto debe conservar al menos una categoría: no se borra una categoría en uso.
+        if ($categoria->productos()->exists()) {
+            return back()->with('error', 'No se puede eliminar: la categoría tiene productos asociados.');
+        }
+
         $categoria->delete();
 
         return redirect()->route('categorias.index')->with('exito', 'Categoría eliminada correctamente.');

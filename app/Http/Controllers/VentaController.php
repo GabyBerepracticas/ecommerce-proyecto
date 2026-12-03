@@ -3,15 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreVentaRequest;
-use App\Http\Requests\UpdateVentaRequest;
+use App\Mail\VentaValidadaCompradorMail;
+use App\Mail\VentaValidadaVendedorMail;
 use App\Models\Producto;
 use App\Models\Venta;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class VentaController extends Controller
 {
@@ -33,7 +38,12 @@ class VentaController extends Controller
         $this->authorize('create', Venta::class);
 
         return view('ventas.create', [
-            'productos' => Producto::with('usuario')->where('existencia', '>', 0)->orderBy('nombre')->get(),
+            // Solo productos con existencia y que NO sean del comprador
+            'productos' => Producto::with('usuario')
+                ->where('existencia', '>', 0)
+                ->where('usuario_id', '!=', $request->user()->id)
+                ->orderBy('nombre')
+                ->get(),
             'seleccionado' => $request->integer('producto'),
         ]);
     }
@@ -42,25 +52,36 @@ class VentaController extends Controller
     {
         $this->authorize('create', Venta::class);
 
-        $venta = DB::transaction(function () use ($request) {
-            $producto = Producto::lockForUpdate()->findOrFail($request->validated('producto_id'));
+        // Ticket (boucher) -> disco PRIVADO "tickets" (sin URL pública)
+        $rutaTicket = $request->file('ticket')->store('', Venta::DISCO_TICKETS);
 
-            if ($producto->existencia < 1) {
-                throw ValidationException::withMessages([
-                    'producto_id' => 'El producto ya no tiene existencia.',
+        try {
+            $venta = DB::transaction(function () use ($request, $rutaTicket) {
+                $producto = Producto::lockForUpdate()->findOrFail($request->validated('producto_id'));
+
+                if ($producto->existencia < 1) {
+                    throw ValidationException::withMessages([
+                        'producto_id' => 'El producto ya no tiene existencia.',
+                    ]);
+                }
+
+                $producto->decrement('existencia');
+
+                return Venta::create([
+                    'producto_id' => $producto->id,
+                    'vendedor_id' => $producto->usuario_id,   // el vendedor es el dueño del producto
+                    'cliente_id' => $request->user()->id,     // el comprador es quien está logueado
+                    'fecha' => now()->toDateString(),
+                    'total' => $producto->precio,
+                    'ticket' => $rutaTicket,
+                    'estado' => Venta::ESTADO_PENDIENTE,      // un gerente debe validarla
                 ]);
-            }
+            });
+        } catch (Throwable $e) {
+            Storage::disk(Venta::DISCO_TICKETS)->delete($rutaTicket); // no dejar archivos huérfanos
 
-            $producto->decrement('existencia');
-
-            return Venta::create([
-                'producto_id' => $producto->id,
-                'vendedor_id' => $producto->usuario_id,   // el vendedor es el dueño del producto
-                'cliente_id' => $request->user()->id,     // el cliente es quien compra
-                'fecha' => $request->validated('fecha'),
-                'total' => $producto->precio,
-            ]);
-        });
+            throw $e;
+        }
 
         Log::channel('ventas')->info('Venta creada', [
             'venta_id' => $venta->id,
@@ -71,7 +92,8 @@ class VentaController extends Controller
             'ip' => $request->ip(),
         ]);
 
-        return redirect()->route('ventas.show', $venta)->with('exito', 'Venta registrada correctamente.');
+        return redirect()->route('ventas.show', $venta)
+            ->with('exito', 'Compra registrada. Un gerente validará tu pago.');
     }
 
     public function show(Venta $venta): View
@@ -79,33 +101,62 @@ class VentaController extends Controller
         $this->authorize('view', $venta);
 
         return view('ventas.show', [
-            'venta' => $venta->load(['producto', 'cliente', 'vendedor']),
+            'venta' => $venta->load(['producto', 'cliente', 'vendedor', 'validador']),
         ]);
     }
 
-    public function edit(Venta $venta): View
+    /** Descarga/visualiza el ticket desde el disco privado (solo quien lo autoriza la policy). */
+    public function ticket(Venta $venta): StreamedResponse
     {
-        $this->authorize('update', $venta);
+        $this->authorize('verTicket', $venta);
 
-        return view('ventas.edit', [
-            'venta' => $venta->load(['producto', 'cliente', 'vendedor']),
-        ]);
+        $disco = Storage::disk(Venta::DISCO_TICKETS);
+
+        abort_if(blank($venta->ticket) || ! $disco->exists($venta->ticket), 404, 'El ticket no existe.');
+
+        return $disco->response($venta->ticket);
     }
 
-    public function update(UpdateVentaRequest $request, Venta $venta): RedirectResponse
+    /** El gerente valida la venta y se notifica por correo al vendedor y al comprador. */
+    public function validar(Request $request, Venta $venta): RedirectResponse
     {
-        $this->authorize('update', $venta);
+        $this->authorize('validar', $venta);
 
-        $venta->update($request->validated());
+        if (! $venta->estaPendiente()) {
+            return back()->with('error', 'Esta venta ya fue validada.');
+        }
 
-        Log::channel('ventas')->info('Venta actualizada', [
+        $venta->update([
+            'estado' => Venta::ESTADO_VALIDADA,
+            'validada_por' => $request->user()->id,
+            'validada_en' => now(),
+        ]);
+
+        Log::channel('ventas')->info('Venta validada', [
             'venta_id' => $venta->id,
-            'usuario_id' => $request->user()->id,
-            'total' => $venta->total,
+            'gerente_id' => $request->user()->id,
             'ip' => $request->ip(),
         ]);
 
-        return redirect()->route('ventas.show', $venta)->with('exito', 'Venta actualizada correctamente.');
+        $venta->load(['producto', 'cliente', 'vendedor']);
+
+        try {
+            // 1) Vendedor: producto vendido + datos del comprador
+            Mail::to($venta->vendedor->correo)->send(new VentaValidadaVendedorMail($venta));
+            // 2) Comprador: correo del vendedor + instrucción de contacto
+            Mail::to($venta->cliente->correo)->send(new VentaValidadaCompradorMail($venta));
+        } catch (Throwable $e) {
+            Log::channel('ventas')->error('No se pudieron enviar los correos de la venta', [
+                'venta_id' => $venta->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return redirect()->route('ventas.show', $venta)
+                ->with('error', 'La venta quedó validada, pero no se pudieron enviar los correos de notificación.');
+        }
+
+        return redirect()->route('ventas.show', $venta)
+            ->with('exito', 'Venta validada. Se notificó por correo al vendedor y al comprador.');
     }
 
     public function destroy(Request $request, Venta $venta): RedirectResponse
@@ -117,6 +168,10 @@ class VentaController extends Controller
             $venta->producto()->increment('existencia');
             $venta->delete();
         });
+
+        if ($venta->ticket) {
+            Storage::disk(Venta::DISCO_TICKETS)->delete($venta->ticket);
+        }
 
         Log::channel('ventas')->info('Venta eliminada', [
             'venta_id' => $venta->id,

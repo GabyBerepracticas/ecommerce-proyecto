@@ -31,5 +31,6 @@ class AppServiceProvider extends ServiceProvider
         // Gates (habilidades que no pertenecen a un modelo concreto)
         Gate::define('gestionar-usuarios', fn (Usuario $usuario) => $usuario->esAdministrador());
         Gate::define('comprar-productos', fn (Usuario $usuario) => $usuario->esCliente());
+        Gate::define('ver-dashboard-general', fn (Usuario $usuario) => $usuario->esAdministrador());
     }
 }

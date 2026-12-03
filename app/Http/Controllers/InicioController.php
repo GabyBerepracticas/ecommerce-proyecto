@@ -15,7 +15,7 @@ class InicioController extends Controller
         $categorias = Categoria::orderBy('nombre')->get();
         $categoriaActual = $categorias->firstWhere('id', (int) $request->query('categoria'));
 
-        $productos = Producto::with('categorias')
+        $productos = Producto::with(['categorias', 'imagenes'])
             ->when($categoriaActual, fn ($q) => $q->whereHas(
                 'categorias', fn ($c) => $c->where('categorias.id', $categoriaActual->id)
             ))
