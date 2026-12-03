@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('nombre');
             $table->string('apellidos');
+            $table->string('usuario')->unique(); // nombre de usuario para el login (ej. admin)
             $table->string('correo')->unique();
             $table->string('clave');
             $table->enum('rol', ['administrador', 'gerente', 'cliente'])->default('cliente');

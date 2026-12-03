@@ -47,6 +47,16 @@ return [
             'report' => false,
         ],
 
+        // Disco PRIVADO: tickets (boucher) de pago. Sin URL pública;
+        // solo se descarga por la ruta protegida por VentaPolicy.
+        'tickets' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/tickets'),
+            'visibility' => 'private',
+            'throw' => false,
+            'report' => false,
+        ],
+        
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
