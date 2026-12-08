@@ -53,4 +53,45 @@ class PruebasCiTest extends TestCase
         $response->assertSessionHasErrors();
     }
 
+    public function test_registro_se_almacena_en_base_de_datos(): void
+    {
+        $response = $this->post('/registro', [
+            'nombre' => 'Nuevo',
+            'apellidos' => 'Cliente',
+            'usuario' => 'nuevocliente',
+            'correo' => 'nuevo@correo.com',
+            'clave' => 'Clave1234',
+            'clave_confirmation' => 'Clave1234',
+        ]);
+
+        $response->assertRedirect('/login');
+
+        $this->assertDatabaseHas('usuarios', [
+            'usuario' => 'nuevocliente',
+            'correo' => 'nuevo@correo.com',
+            'rol' => 'cliente',
+        ]);
+    }
+
+    public function test_producto_se_almacena_en_base_de_datos(): void
+    {
+        $cliente = Usuario::factory()->conNombre('Pedro', 'Martinez')->cliente()->create();
+        $categoria = Categoria::create(['nombre' => 'Computación']);
+
+        $response = $this->actingAs($cliente)->post('/productos', [
+            'nombre' => 'Teclado',
+            'descripcion' => 'Teclado mecánico retroiluminado',
+            'precio' => 500,
+            'existencia' => 10,
+            'categorias' => [$categoria->id],
+        ]);
+
+        $response->assertRedirect('/productos');
+
+        $this->assertDatabaseHas('productos', [
+            'nombre' => 'Teclado',
+            'usuario_id' => $cliente->id,
+        ]);
+    }
+    
 }
