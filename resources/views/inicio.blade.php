@@ -4,7 +4,7 @@
 
 @section('contenido')
     <section class="bg-indigo-600 text-white rounded-lg px-6 py-10 mb-8">
-        <h1 class="text-3xl font-bold">Bienvenido a {{ config('app.name') }}</h1>
+        <h1 class="text-3xl font-bold">Bienvenido a {{ config('app.name') }} v1.0</h1>
         <p class="mt-2 text-indigo-100">Explora nuestro catálogo libremente. Para comprar necesitas una cuenta de cliente.</p>
         @guest
             <div class="mt-5 flex gap-3 text-sm">
