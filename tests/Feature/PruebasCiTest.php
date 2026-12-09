@@ -93,4 +93,13 @@ class PruebasCiTest extends TestCase
             'usuario_id' => $cliente->id,
         ]);
     }
+
+    public function test_usuario_autenticado_puede_acceder_al_dashboard(): void
+    {
+        $usuario = Usuario::factory()->conNombre('Juan', 'Lopez')->cliente()->create();
+
+        $response = $this->actingAs($usuario)->get('/dashboard');
+
+        $response->assertStatus(200);
+    }
 }
