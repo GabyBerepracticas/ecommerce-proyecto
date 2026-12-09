@@ -1,114 +1,58 @@
-# Ecommerce — Proyecto Unidad 4: Integración Continua y Despliegue
+<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-![Laravel CI](https://github.com/GabyBerepracticas/ecommerce-proyecto/actions/workflows/laravel.yml/badge.svg)
+<p align="center">
+<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+</p>
 
-Aplicación web de comercio electrónico hecha con **Laravel 13** (PHP 8.3). Los clientes publican y compran productos de otros clientes, un gerente valida las ventas y un administrador gestiona usuarios y ve un dashboard general. El inicio de sesión usa **autenticación de dos factores (2FA)** con un código enviado por correo.
+## About Laravel
 
-**Aplicación desplegada:** https://TU-APP.up.railway.app  *(reemplazar por la URL pública de Railway)*
+Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
 
-## Integrantes del equipo
+- [Simple, fast routing engine](https://laravel.com/docs/routing).
+- [Powerful dependency injection container](https://laravel.com/docs/container).
+- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
+- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
+- [Robust background job processing](https://laravel.com/docs/queues).
+- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-| Integrante | Usuario de GitHub | Aportación principal |
-|------------------------------|--------------------------------------|----------------------------------------------------------------------------|
-| Andrik Abilio Jonapa Mendez  | HubMaster23                          |Configuración inicial del pipeline                                          |
-|                              |                                      |Agrega migraciones y seeders al pipeline                                    |
-|                              |                                      |Agrega ejecución de pruebas automáticas al pipeline                         |
-|                              |                                      |Pruebas automáticas login                                                   |
-|                              |                                      |Pruebas de registro y productos en base de datos                            |
-|                              |                                      |Prueba de acceso al dashboard con usuario autenticado                       |
-|                              |                                      |Configuración despliegue cloud                                              |
-|                              |                                      |Documenta las pruebas automáticas en el README                              |
-|                              |                                      |Cambio visible para demostrar despliegue continuo                           |
-|------------------------------|--------------------------------------|----------------------------------------------------------------------------|
-| Karen Cristell Meza Muñoz    | KarenMezamezamunokarencristell-droid |Elimina Breeze no utilizado                                                 |
-|                              |                                      |Agrega plantilla de variables de entorno para Railway                       |
-|                              |                                      |Corrección variables entorno                                                |
-|                              |                                      |Documentación README del proyecto                                           |
-|                              |                                      |Agrega URL pública de Railway al README                                     |
-|                              |                                      |Versión final estable                                                       |
-|------------------------------|--------------------------------------|----------------------------------------------------------------------------|
-## Funcionalidades
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
-- Login manual con **2FA**: usuario y contraseña, y después un código numérico de 6 dígitos que expira en 5 minutos.
-- Tres roles con **Policies**: Administrador, Gerente y Cliente.
-- CRUD de productos (con varias imágenes en disco público) y de categorías.
-- Compras con ticket de pago guardado en un **disco privado** y validación por un gerente.
-- Correos con **Mailables** al validar una venta (al vendedor y al comprador).
-- Dashboard del administrador con consultas Eloquent.
-- Bitácoras de autenticación, productos y ventas.
+## Learning Laravel
 
-## Tecnologías
+Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
 
-Laravel 13 · PHP 8.3 · MySQL (producción) · SQLite (pruebas) · Tailwind CSS · Vite · GitHub Actions · Railway
+In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
-## Instalación local
+You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+
+## Agentic Development
+
+Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
 
 ```bash
-git clone https://github.com/GabyBerepracticas/ecommerce-proyecto.git
-cd ecommerce-proyecto
-composer install
-cp .env.example .env
-php artisan key:generate
-# Configura la base de datos en .env (por defecto usa SQLite: crea database/database.sqlite)
-php artisan migrate:fresh --seed
-php artisan storage:link
-npm install && npm run build
-php artisan serve
+composer require laravel/boost --dev
+
+php artisan boost:install
 ```
 
-### Usuarios de prueba (creados por los seeders)
+Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
 
-| Rol | Usuario | Contraseña |
-|---|---|---|
-| Administrador | `admin` | `nimda` |
-| Gerente | `msanchez`, `mhernandez` | `123` |
-| Cliente (vendedor) | `cramirez`, `lgomez`, `jdiaz`, `atorres`, `lmorales`, `svargas` | `123` |
-| Cliente (comprador) | `pmartinez`, `plopez`, `mmartinez`, `jsanchez`, `ecruz`, `dreyes`, `pmendoza`, `rflores`, `dortiz`, `hcastillo` | `123` |
+## Contributing
 
-## Pruebas automáticas
+Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
 
-```bash
-php artisan test
-```
+## Code of Conduct
 
-Casos principales (`tests/Feature/PruebasCiTest.php`): la página principal responde, la página de login responde, el dashboard exige autenticación, un login incorrecto muestra error, el registro y los productos se guardan en la base de datos y un usuario autenticado accede al dashboard. Además hay pruebas de 2FA, autorización por rol, bitácoras y validaciones.
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
 
-## Integración Continua (CI)
+## Security Vulnerabilities
 
-El pipeline está en `.github/workflows/laravel.yml` y se ejecuta automáticamente en cada **push** (a `main`, `feature/**` y `fix/**`) y en cada **pull request hacia `main`**:
+If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
-1. Clonar el repositorio
-2. Instalar PHP 8.3
-3. Instalar dependencias con Composer
-4. Configurar el entorno (`.env`)
-5. Configurar SQLite para pruebas
-6. Ejecutar migraciones
-7. Ejecutar seeders
-8. Ejecutar las pruebas automáticas
+## License
 
-## Despliegue continuo (CD) en Railway
-
-Railway está conectado al repositorio de GitHub. Cada push a `main` dispara automáticamente el *build* y el despliegue; con la opción **Wait for CI** activada, Railway espera a que el pipeline de GitHub Actions termine correctamente antes de desplegar.
-
-La configuración de despliegue está en `railway.json`: ejecuta las migraciones antes de iniciar (`preDeployCommand`), crea el enlace `storage` y levanta la aplicación.
-
-### Variables de entorno en Railway
-
-La plantilla completa está en `.env.railway.example` (sin secretos). Las principales:
-
-| Variable | Descripción |
-|---|---|
-| `APP_KEY` | Llave de la aplicación (`php artisan key:generate --show`) |
-| `APP_ENV` / `APP_DEBUG` | `production` / `false` |
-| `APP_URL` | URL pública que asigna Railway (https) |
-| `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Datos del servicio MySQL de Railway |
-| `MAIL_*` | Servidor SMTP para el código 2FA y los avisos de venta |
-| `ADMIN_CORREO` | Correo del usuario `admin` (recibe su código 2FA) |
-| `RUN_SEED` | `true` solo en el primer despliegue para sembrar los datos |
-
-## Flujo de trabajo del equipo
-
-1. Cada integrante clona el repositorio y trabaja en su propia rama (`feature/nombre-de-la-tarea`).
-2. Los commits son pequeños y con mensajes descriptivos (por ejemplo: `Pruebas automáticas login`).
-3. Se abre un **pull request hacia `main`**; el pipeline de CI corre las pruebas.
-4. Solo se hace *merge* cuando el pipeline pasa. El merge a `main` dispara el despliegue.
+The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
