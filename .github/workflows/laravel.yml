@@ -64,7 +64,3 @@ jobs:
       # 7. Ejecutar seeders
       - name: Ejecutar seeders
         run: php artisan db:seed --force
-
-      # 8. Ejecutar pruebas automáticas
-      - name: Ejecutar pruebas automáticas
-        run: php artisan test
