@@ -4,7 +4,7 @@
 
 Aplicación web de comercio electrónico hecha con **Laravel 13** (PHP 8.3). Los clientes publican y compran productos de otros clientes, un gerente valida las ventas y un administrador gestiona usuarios y ve un dashboard general. El inicio de sesión usa **autenticación de dos factores (2FA)** con un código enviado por correo.
 
-**Aplicación desplegada:** https://TU-APP.up.railway.app  *(reemplazar por la URL pública de Railway)*
+**Aplicación desplegada:** https://ecommerce-proyecto-production.up.railway.app 
 
 ## Integrantes del equipo
 
