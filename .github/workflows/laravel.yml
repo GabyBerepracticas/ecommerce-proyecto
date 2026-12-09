@@ -56,3 +56,11 @@ jobs:
       # 5. Configurar SQLite para pruebas
       - name: Configurar SQLite
         run: touch database/database.sqlite
+
+      # 6. Ejecutar migraciones
+      - name: Ejecutar migraciones
+        run: php artisan migrate:fresh --force
+
+      # 7. Ejecutar seeders
+      - name: Ejecutar seeders
+        run: php artisan db:seed --force
