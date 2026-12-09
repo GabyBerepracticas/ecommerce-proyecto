@@ -13,6 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // La autorización se maneja con Policies y Gates, no con middleware de roles.
+        
+        // Railway termina el HTTPS en su proxy: se confía en él para que Laravel
+        // genere URLs https y reconozca la IP real del visitante.
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
