@@ -1,0 +1,58 @@
+name: Laravel CI
+
+# Se ejecuta automáticamente al hacer push (a cualquier rama) y en los pull requests hacia main.
+on:
+  push:
+    branches:
+      - main
+      - '**'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: Migraciones, seeders y pruebas automáticas
+    runs-on: ubuntu-latest
+
+    # SQLite explícito para las pruebas, sin depender de otros archivos
+    env:
+      DB_CONNECTION: sqlite
+
+    steps:
+      # 1. Clonar repositorio
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      # 2. Instalar PHP (el proyecto requiere ^8.3)
+      - name: Instalar PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo, pdo_sqlite, sqlite3, fileinfo, tokenizer, xml, ctype, bcmath
+          coverage: none
+
+      # 3. Instalar dependencias de Composer
+      - name: Cache de Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Instalar dependencias Composer
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      # 4. Configurar entorno (.env.example ya usa DB_CONNECTION=sqlite)
+      - name: Configurar entorno
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      # 5. Configurar SQLite para pruebas
+      - name: Configurar SQLite
+        run: touch database/database.sqlite
